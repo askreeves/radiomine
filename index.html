@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RadioMine AI - Intelligent Radio Discovery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #fafafa;
+            --bg-card: #ffffff;
+            --border: #e5e5e5;
+            --border-dark: #d4d4d4;
+            --text-primary: #0a0a0a;
+            --text-secondary: #737373;
+            --text-muted: #a3a3a3;
+            --accent: #171717;
+            --accent-light: #404040;
+            --hover: #f5f5f5;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        /* Subtle grid background */
+        .bg-grid {
+            background-image: 
+                linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            border-color: var(--border-dark);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+        
+        .card.playing {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-dark);
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+        
+        /* Button styles */
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background: var(--accent-light);
+            transform: translateY(-1px);
+        }
+        
+        .btn-ghost {
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            background: transparent;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-ghost:hover {
+            border-color: var(--border-dark);
+            color: var(--text-primary);
+            background: var(--hover);
+        }
+        
+        .btn-ghost.active {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+        
+        /* Input styles */
+        .input-styled {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+        
+        .input-styled:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        .input-styled::placeholder {
+            color: var(--text-muted);
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Fade in animation */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+            opacity: 0;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Volume slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--border);
+            height: 4px;
+            border-radius: 2px;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        /* Genre tags */
+        .genre-tag {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Player bar */
+        .player-bar {
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border);
+        }
+        
+        /* Header */
+        .header-bar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        /* Mood buttons */
+        .mood-btn {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+        
+        .mood-btn:hover {
+            background: var(--bg-secondary);
+            border-color: var(--border-dark);
+        }
+        
+        .mood-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        
+        /* AI elements */
+        .ai-badge {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+        }
+        
+        .ai-message {
+            background: var(--bg-secondary);
+            border-left: 2px solid var(--accent);
+        }
+        
+        .user-message {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            background: var(--bg-primary);
+            border-left: 1px solid var(--border);
+        }
+        
+        /* Waveform bars */
+        .wave-bar {
+            background: var(--accent);
+            animation: wave 0.5s ease-in-out infinite alternate;
+        }
+        
+        .wave-bar:nth-child(1) { animation-delay: 0s; }
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.25s; }
+        .wave-bar:nth-child(6) { animation-delay: 0.05s; }
+        .wave-bar:nth-child(7) { animation-delay: 0.3s; }
+        
+        @keyframes wave {
+            0% { height: 4px; }
+            100% { height: 20px; }
+        }
+        
+        .paused .wave-bar {
+            animation: none;
+            height: 4px;
+        }
+        
+        /* AI recommendation banner */
+        .ai-rec-banner {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+        }
+        
+        /* Immersive mode */
+        .immersive-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .immersive-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        /* Typing indicator */
+        .typing-indicator span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce 1.4s ease-in-out infinite;
+        }
+        
+        .typing-indicator span:nth-child(1) { animation-delay: 0s; }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-8px); }
+        }
+        
+        /* Playing indicator dot */
+        .playing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-grid">
+    
+    <!-- Header -->
+    <header class="header-bar sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-black flex items-center justify-center">
+                        <i class="fas fa-wave-square text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-semibold tracking-tight flex items-center gap-2">
+                            RadioMine 
+                            <span class="ai-badge text-[10px] font-mono px-2 py-0.5 rounded-full">AI</span>
+                        </h1>
+                        <p class="text-[10px] text-gray-400 font-mono tracking-widest">INTELLIGENT RADIO DISCOVERY</p>
+                    </div>
+                </div>
+                
+                <div class="flex-1 max-w-xl">
+                    <div class="relative">
+                        <div class="absolute left-4 top-1/2 -translate-y-1/2">
+                            <i class="fas fa-sparkles text-gray-400 text-sm"></i>
+                        </div>
+                        <input type="text" id="aiSearchInput" 
+                            placeholder="Ask AI: 'chill music for coding' or 'upbeat workout vibes'..." 
+                            class="input-styled w-full px-4 py-2.5 pl-11 pr-24 rounded-xl text-sm">
+                        <button id="aiSearchBtn" class="absolute right-2 top-1/2 -translate-y-1/2 btn-primary px-4 py-1.5 rounded-lg text-xs">
+                            Discover
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <button id="aiChatBtn" class="btn-ghost px-3 py-2 rounded-lg text-sm flex items-center gap-2">
+                        <i class="fas fa-robot"></i>
+                        <span class="hidden md:inline">AI DJ</span>
+                    </button>
+                    <button id="favoritesBtn" class="btn-ghost px-3 py-2 rounded-lg text-sm flex items-center gap-2">
+                        <i class="fas fa-heart"></i>
+                        <span class="hidden md:inline">Saved</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- AI Chat Sidebar -->
+    <div id="aiChatSidebar" class="sidebar fixed top-0 right-0 w-96 h-full z-50 transform translate-x-full transition-transform duration-300">
+        <div class="flex flex-col h-full">
+            <div class="flex items-center justify-between p-4 border-b border-gray-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-black flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-medium text-sm">AI Radio DJ</h3>
+                        <p class="text-xs text-gray-400">Your music companion</p>
+                    </div>
+                </div>
+                <button id="closeChatBtn" class="w-8 h-8 rounded-lg btn-ghost flex items-center justify-center">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
+            </div>
+            
+            <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3">
+                <div class="ai-message p-4 rounded-xl">
+                    <p class="text-sm">Hey! 👋 I'm your AI Radio DJ. Tell me what mood you're in or what you're doing, and I'll find the perfect stations.</p>
+                    <p class="text-xs text-gray-400 mt-2">Try: "focus music for studying" or "upbeat for morning run"</p>
+                </div>
+            </div>
+            
+            <div class="p-4 border-t border-gray-100">
+                <div class="relative">
+                    <input type="text" id="chatInput" placeholder="Ask me anything about music..." 
+                        class="input-styled w-full px-4 py-2.5 pr-12 rounded-xl text-sm">
+                    <button id="sendChatBtn" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-black flex items-center justify-center text-white">
+                        <i class="fas fa-paper-plane text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-6 pb-36">
+        
+        <!-- Mood Discovery Section -->
+        <div class="mb-8">
+            <h2 class="text-xs font-mono text-gray-400 mb-3 tracking-widest">DISCOVER BY MOOD</h2>
+            <div class="flex flex-wrap gap-2">
+                <button data-mood="energetic" class="mood-btn px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2">
+                    <i class="fas fa-bolt text-xs"></i> Energetic
+                </button>
+                <button data-mood="chill" class="mood-btn px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2">
+                    <i class="fas fa-wind text-xs"></i> Chill
+                </button>
+                <button data-mood="focus" class="mood-btn px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2">
+                    <i class="fas fa-brain text-xs"></i> Focus
+                </button>
+                <button data-mood="happy" class="mood-btn px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2">
+                    <i class="fas fa-smile text-xs"></i> Happy
+                </button>
+                <button data-mood="melancholy" class="mood-btn px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2">
+                    <i class="fas fa-cloud-rain text-xs"></i> Melancholy
+                </button>
+                <button data-mood="romantic" class="mood-btn px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2">
+                    <i class="fas fa-heart text-xs"></i> Romantic
+                </button>
+            </div>
+        </div>
+        
+        <!-- AI Recommendation Banner -->
+        <div id="aiRecommendationBanner" class="hidden mb-6 ai-rec-banner rounded-xl p-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-lg bg-black flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-sparkles text-white text-sm"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-medium text-sm mb-0.5">AI Recommendations</h3>
+                    <p id="aiRecommendationText" class="text-sm text-gray-500"></p>
+                </div>
+                <button id="closeAiRec" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Quick Filters -->
+        <div class="flex flex-wrap items-center gap-2 mb-6">
+            <span class="text-xs text-gray-400 font-mono mr-1 tracking-wider">BROWSE:</span>
+            <button data-filter="topclick" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-mono active">
+                <i class="fas fa-fire mr-1.5"></i> TRENDING
+            </button>
+            <button data-filter="topvote" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-mono">
+                <i class="fas fa-star mr-1.5"></i> TOP RATED
+            </button>
+            <button data-filter="lastchange" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-mono">
+                <i class="fas fa-clock mr-1.5"></i> NEW
+            </button>
+            <div class="h-4 w-px bg-gray-200 mx-1"></div>
+            <button data-genre="pop" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-mono">POP</button>
+            <button data-genre="rock" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-mono">ROCK</button>
+            <button data-genre="jazz" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-mono">JAZZ</button>
+            <button data-genre="electronic" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-mono">ELECTRONIC</button>
+            <button data-genre="classical" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-mono">CLASSICAL</button>
+            <button data-genre="lofi" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-mono">LO-FI</button>
+            <button data-genre="ambient" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-mono">AMBIENT</button>
+        </div>
+        
+        <!-- Stats Bar -->
+        <div class="flex items-center gap-4 mb-6 text-xs font-mono text-gray-400">
+            <span id="stationCount">Discovering stations...</span>
+            <span id="connectionStatus" class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                LIVE
+            </span>
+        </div>
+        
+        <!-- Loading State -->
+        <div id="loadingState" class="flex flex-col items-center justify-center py-24">
+            <div class="spinner w-10 h-10 mb-4"></div>
+            <p class="text-gray-400 font-mono text-xs tracking-wider">DISCOVERING STATIONS...</p>
+        </div>
+        
+        <!-- Station Grid -->
+        <div id="stationGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 hidden">
+            <!-- Stations will be rendered here -->
+        </div>
+        
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden flex flex-col items-center justify-center py-24">
+            <div class="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mb-4">
+                <i class="fas fa-radio text-2xl text-gray-300"></i>
+            </div>
+            <p class="text-gray-400 font-mono text-xs tracking-wider">NO STATIONS FOUND</p>
+            <p class="text-gray-300 text-xs mt-1">Try a different search or mood</p>
+        </div>
+        
+        <!-- Favorites Section -->
+        <div id="favoritesSection" class="hidden">
+            <div class="flex items-center gap-3 mb-6">
+                <button id="backToStations" class="btn-ghost px-3 py-2 rounded-lg text-sm">
+                    <i class="fas fa-arrow-left mr-2"></i>Back
+                </button>
+                <h2 class="text-lg font-medium">Saved Stations</h2>
+            </div>
+            <div id="favoritesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            </div>
+            <div id="noFavorites" class="hidden flex flex-col items-center justify-center py-24">
+                <div class="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center mb-4">
+                    <i class="fas fa-heart text-2xl text-gray-300"></i>
+                </div>
+                <p class="text-gray-400 font-mono text-xs tracking-wider">NO SAVED STATIONS</p>
+                <p class="text-gray-300 text-xs mt-1">Click the heart icon to save stations</p>
+            </div>
+        </div>
+        
+    </main>
+    
+    <!-- Player Bar -->
+    <div id="playerBar" class="player-bar fixed bottom-0 left-0 right-0 z-50 hidden">
+        <div class="max-w-6xl mx-auto px-4 py-3">
+            <div class="flex items-center gap-4">
+                
+                <!-- Station Info -->
+                <div class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer" id="openImmersive">
+                    <div class="relative">
+                        <div id="playerFavicon" class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden flex-shrink-0">
+                            <i class="fas fa-radio text-gray-300"></i>
+                        </div>
+                        <div id="playingIndicator" class="absolute -top-1 -right-1 hidden">
+                            <div class="playing-dot"></div>
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="playerStationName" class="font-medium text-sm truncate">No station selected</h3>
+                        <p id="playerStationMeta" class="text-xs text-gray-400 font-mono truncate">Select a station to play</p>
+                    </div>
+                </div>
+                
+                <!-- Waveform Visualizer -->
+                <div id="waveVisualizer" class="hidden md:flex items-end gap-0.5 h-5 paused">
+                    <div class="wave-bar w-0.5 rounded-full"></div>
+                    <div class="wave-bar w-0.5 rounded-full"></div>
+                    <div class="wave-bar w-0.5 rounded-full"></div>
+                    <div class="wave-bar w-0.5 rounded-full"></div>
+                    <div class="wave-bar w-0.5 rounded-full"></div>
+                    <div class="wave-bar w-0.5 rounded-full"></div>
+                    <div class="wave-bar w-0.5 rounded-full"></div>
+                </div>
+                
+                <!-- Controls -->
+                <div class="flex items-center gap-1">
+                    <button id="prevBtn" class="w-10 h-10 rounded-full btn-ghost flex items-center justify-center">
+                        <i class="fas fa-backward-step text-sm"></i>
+                    </button>
+                    <button id="playPauseBtn" class="w-12 h-12 rounded-full btn-primary flex items-center justify-center">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button id="nextBtn" class="w-10 h-10 rounded-full btn-ghost flex items-center justify-center">
+                        <i class="fas fa-forward-step text-sm"></i>
+                    </button>
+                </div>
+                
+                <!-- Volume -->
+                <div class="hidden md:flex items-center gap-2">
+                    <button id="muteBtn" class="text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-volume-high text-sm"></i>
+                    </button>
+                    <input type="range" id="volumeSlider" min="0" max="100" value="80" class="w-20">
+                </div>
+                
+                <!-- Actions -->
+                <div class="flex items-center gap-1">
+                    <button id="playerFavoriteBtn" class="w-10 h-10 rounded-full btn-ghost flex items-center justify-center">
+                        <i class="far fa-heart text-sm"></i>
+                    </button>
+                    <button id="immersiveModeBtn" class="w-10 h-10 rounded-full btn-ghost flex items-center justify-center hidden md:flex">
+                        <i class="fas fa-expand text-sm"></i>
+                    </button>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <!-- Immersive Mode Overlay -->
+    <div id="immersiveOverlay" class="immersive-overlay bg-grid">
+        <button id="closeImmersive" class="absolute top-6 right-6 w-10 h-10 rounded-full btn-ghost flex items-center justify-center">
+            <i class="fas fa-times"></i>
+        </button>
+        
+        <div class="text-center px-6">
+            <div id="immersiveFavicon" class="w-32 h-32 rounded-2xl bg-gray-100 mx-auto mb-8 flex items-center justify-center overflow-hidden shadow-lg">
+                <i class="fas fa-radio text-4xl text-gray-300"></i>
+            </div>
+            
+            <h2 id="immersiveStationName" class="text-3xl font-semibold mb-2">Station Name</h2>
+            <p id="immersiveStationMeta" class="text-gray-400 font-mono text-sm mb-10">Genre • Country • Bitrate</p>
+            
+            <!-- Immersive Waveform -->
+            <div id="immersiveWave" class="flex items-end justify-center gap-1 h-12 mb-10 paused">
+                <div class="wave-bar w-1.5 rounded-full"></div>
+                <div class="wave-bar w-1.5 rounded-full"></div>
+                <div class="wave-bar w-1.5 rounded-full"></div>
+                <div class="wave-bar w-1.5 rounded-full"></div>
+                <div class="wave-bar w-1.5 rounded-full"></div>
+                <div class="wave-bar w-1.5 rounded-full"></div>
+                <div class="wave-bar w-1.5 rounded-full"></div>
+                <div class="wave-bar w-1.5 rounded-full"></div>
+                <div class="wave-bar w-1.5 rounded-full"></div>
+            </div>
+            
+            <div class="flex items-center justify-center gap-3">
+                <button id="immersivePrev" class="w-12 h-12 rounded-full btn-ghost flex items-center justify-center">
+                    <i class="fas fa-backward-step text-lg"></i>
+                </button>
+                <button id="immersivePlayPause" class="w-16 h-16 rounded-full btn-primary flex items-center justify-center">
+                    <i class="fas fa-play text-xl"></i>
+                </button>
+                <button id="immersiveNext" class="w-12 h-12 rounded-full btn-ghost flex items-center justify-center">
+                    <i class="fas fa-forward-step text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Audio Element -->
+    <audio id="audioPlayer" preload="none" crossorigin="anonymous"></audio>
+    
+    <script>
+        // Configuration
+        const CORS_PROXY = 'https://lively-hat-fcb7.restless-surf-ff98.workers.dev/';
+        const RADIO_API = 'https://de1.api.radio-browser.info/json';
+        
+        // Mood to genre/tag mapping
+        const moodMappings = {
+            energetic: ['dance', 'edm', 'house', 'techno', 'drum and bass', 'workout'],
+            chill: ['lofi', 'chillout', 'ambient', 'downtempo', 'trip hop', 'smooth jazz'],
+            focus: ['classical', 'instrumental', 'ambient', 'minimal', 'study', 'piano'],
+            happy: ['pop', 'funk', 'disco', 'soul', 'reggae', 'summer'],
+            melancholy: ['blues', 'indie', 'alternative', 'acoustic', 'folk', 'sad'],
+            romantic: ['love songs', 'r&b', 'jazz', 'soul', 'ballad', 'romantic']
+        };
+        
+        // State
+        let stations = [];
+        let favorites = JSON.parse(localStorage.getItem('radiomine_favorites') || '[]');
+        let currentStation = null;
+        let isPlaying = false;
+        let currentFilter = 'topclick';
+        let showingFavorites = false;
+        
+        // DOM Elements
+        const audioPlayer = document.getElementById('audioPlayer');
+        const playerBar = document.getElementById('playerBar');
+        const stationGrid = document.getElementById('stationGrid');
+        const loadingState = document.getElementById('loadingState');
+        const emptyState = document.getElementById('emptyState');
+        const aiSearchInput = document.getElementById('aiSearchInput');
+        const aiSearchBtn = document.getElementById('aiSearchBtn');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const muteBtn = document.getElementById('muteBtn');
+        const waveVisualizer = document.getElementById('waveVisualizer');
+        const stationCount = document.getElementById('stationCount');
+        const favoritesSection = document.getElementById('favoritesSection');
+        const favoritesGrid = document.getElementById('favoritesGrid');
+        const favoritesBtn = document.getElementById('favoritesBtn');
+        const backToStations = document.getElementById('backToStations');
+        const noFavorites = document.getElementById('noFavorites');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const playerFavoriteBtn = document.getElementById('playerFavoriteBtn');
+        const immersiveOverlay = document.getElementById('immersiveOverlay');
+        const aiChatSidebar = document.getElementById('aiChatSidebar');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const aiRecommendationBanner = document.getElementById('aiRecommendationBanner');
+        
+        // Initialize
+        async function init() {
+            audioPlayer.volume = volumeSlider.value / 100;
+            await loadStations(currentFilter);
+            setupEventListeners();
+        }
+        
+        // Load stations from Radio Browser API
+        async function loadStations(filter, genre = null, search = null, moodTags = null) {
+            showLoading(true);
+            
+            try {
+                let url;
+                
+                if (search) {
+                    url = `${RADIO_API}/stations/byname/${encodeURIComponent(search)}?limit=50&hidebroken=true`;
+                } else if (genre) {
+                    url = `${RADIO_API}/stations/bytag/${encodeURIComponent(genre)}?limit=50&hidebroken=true&order=clickcount&reverse=true`;
+                } else if (moodTags && moodTags.length > 0) {
+                    url = `${RADIO_API}/stations/bytag/${encodeURIComponent(moodTags[0])}?limit=60&hidebroken=true&order=clickcount&reverse=true`;
+                } else {
+                    url = `${RADIO_API}/stations/${filter}?limit=50&hidebroken=true`;
+                }
+                
+                const response = await fetch(url);
+                stations = await response.json();
+                
+                stations = stations.filter(s => s.url_resolved && s.url_resolved.length > 0);
+                
+                stationCount.textContent = `${stations.length} stations`;
+                renderStations(stations);
+            } catch (error) {
+                console.error('Failed to load stations:', error);
+                stationCount.textContent = 'Error loading';
+                showEmpty();
+            }
+        }
+        
+        // AI-powered mood search
+        async function aiMoodSearch(query) {
+            const keywords = extractKeywords(query);
+            
+            showLoading(true);
+            aiRecommendationBanner.classList.remove('hidden');
+            document.getElementById('aiRecommendationText').textContent = `Searching: "${query}"...`;
+            
+            try {
+                let allStations = [];
+                
+                for (const keyword of keywords.slice(0, 3)) {
+                    const response = await fetch(`${RADIO_API}/stations/bytag/${encodeURIComponent(keyword)}?limit=20&hidebroken=true&order=clickcount&reverse=true`);
+                    const data = await response.json();
+                    allStations = [...allStations, ...data];
+                }
+                
+                const nameResponse = await fetch(`${RADIO_API}/stations/byname/${encodeURIComponent(keywords[0])}?limit=20&hidebroken=true`);
+                const nameData = await nameResponse.json();
+                allStations = [...allStations, ...nameData];
+                
+                const seen = new Set();
+                stations = allStations.filter(s => {
+                    if (seen.has(s.stationuuid) || !s.url_resolved) return false;
+                    seen.add(s.stationuuid);
+                    return true;
+                });
+                
+                stationCount.textContent = `${stations.length} stations`;
+                document.getElementById('aiRecommendationText').textContent = 
+                    `Found ${stations.length} stations for "${query}"`;
+                
+                renderStations(stations);
+            } catch (error) {
+                console.error('AI search failed:', error);
+                document.getElementById('aiRecommendationText').textContent = 'No matching stations found.';
+                showEmpty();
+            }
+        }
+        
+        // Extract keywords from natural language query
+        function extractKeywords(query) {
+            const q = query.toLowerCase();
+            const keywords = [];
+            
+            for (const [mood, tags] of Object.entries(moodMappings)) {
+                if (q.includes(mood)) {
+                    keywords.push(...tags.slice(0, 2));
+                }
+            }
+            
+            const activityMap = {
+                'coding': ['lofi', 'ambient', 'electronic'],
+                'programming': ['lofi', 'ambient', 'instrumental'],
+                'studying': ['classical', 'ambient', 'focus'],
+                'working': ['jazz', 'lofi', 'instrumental'],
+                'workout': ['edm', 'dance', 'hip hop'],
+                'exercise': ['dance', 'electronic', 'workout'],
+                'running': ['edm', 'electronic', 'workout'],
+                'gym': ['hip hop', 'electronic', 'workout'],
+                'relaxing': ['chill', 'ambient', 'lofi'],
+                'sleeping': ['ambient', 'sleep', 'relaxation'],
+                'meditation': ['ambient', 'meditation', 'nature'],
+                'party': ['dance', 'pop', 'edm'],
+                'driving': ['rock', 'pop', 'indie'],
+                'morning': ['jazz', 'acoustic', 'pop'],
+                'night': ['lofi', 'jazz', 'ambient'],
+                'dinner': ['jazz', 'classical', 'bossa nova'],
+                'cooking': ['jazz', 'soul', 'funk']
+            };
+            
+            for (const [activity, tags] of Object.entries(activityMap)) {
+                if (q.includes(activity)) {
+                    keywords.push(...tags);
+                }
+            }
+            
+            const genres = ['rock', 'pop', 'jazz', 'classical', 'electronic', 'hip hop', 'r&b', 'country', 
+                          'metal', 'punk', 'indie', 'folk', 'blues', 'soul', 'funk', 'reggae', 'latin',
+                          'lofi', 'ambient', 'techno', 'house', 'trance', 'drum and bass'];
+            
+            for (const genre of genres) {
+                if (q.includes(genre)) {
+                    keywords.push(genre);
+                }
+            }
+            
+            const moodWords = {
+                'chill': 'chillout', 'relaxed': 'relaxation', 'calm': 'ambient',
+                'upbeat': 'dance', 'energetic': 'edm', 'mellow': 'lofi',
+                'sad': 'blues', 'happy': 'pop', 'romantic': 'love songs',
+                'intense': 'metal', 'peaceful': 'ambient', 'groovy': 'funk'
+            };
+            
+            for (const [word, tag] of Object.entries(moodWords)) {
+                if (q.includes(word)) {
+                    keywords.push(tag);
+                }
+            }
+            
+            if (keywords.length === 0) {
+                keywords.push(...q.split(' ').filter(w => w.length > 3));
+            }
+            
+            return [...new Set(keywords)];
+        }
+        
+        // Render station cards
+        function renderStations(stationList) {
+            showLoading(false);
+            
+            if (stationList.length === 0) {
+                showEmpty();
+                return;
+            }
+            
+            stationGrid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            
+            stationGrid.innerHTML = stationList.map((station, index) => {
+                const isFavorite = favorites.some(f => f.stationuuid === station.stationuuid);
+                const isCurrentlyPlaying = currentStation?.stationuuid === station.stationuuid;
+                
+                return `
+                    <div class="card rounded-xl p-4 fade-in ${isCurrentlyPlaying ? 'playing' : ''}" 
+                         data-station-id="${station.stationuuid}" style="animation-delay: ${index * 30}ms">
+                        <div class="flex gap-3">
+                            <div class="relative flex-shrink-0">
+                                <div class="w-14 h-14 rounded-lg bg-gray-50 flex items-center justify-center overflow-hidden">
+                                    ${station.favicon ? 
+                                        `<img src="${station.favicon}" alt="" class="w-full h-full object-cover" onerror="this.onerror=null;this.parentNode.innerHTML='<i class=\\'fas fa-radio text-gray-300\\'></i>'">` :
+                                        `<i class="fas fa-radio text-gray-300"></i>`
+                                    }
+                                </div>
+                                ${isCurrentlyPlaying && isPlaying ? `
+                                    <div class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-black flex items-center justify-center">
+                                        <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-medium text-sm truncate">${escapeHtml(station.name)}</h3>
+                                <p class="text-xs text-gray-400 truncate mt-0.5">
+                                    ${station.country || 'Unknown'} ${station.bitrate ? `• ${station.bitrate}kbps` : ''}
+                                </p>
+                                <div class="flex flex-wrap gap-1 mt-2">
+                                    ${(station.tags || '').split(',').slice(0, 3).filter(t => t.trim()).map(tag => 
+                                        `<span class="genre-tag">${escapeHtml(tag.trim())}</span>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+                            <button class="play-btn btn-primary px-4 py-2 rounded-lg text-xs flex items-center gap-2">
+                                <i class="fas ${isCurrentlyPlaying && isPlaying ? 'fa-pause' : 'fa-play'}"></i>
+                                ${isCurrentlyPlaying && isPlaying ? 'Pause' : 'Play'}
+                            </button>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-gray-300 font-mono flex items-center gap-1">
+                                    <i class="fas fa-headphones text-[10px]"></i>${formatNumber(station.clickcount || 0)}
+                                </span>
+                                <button class="favorite-btn w-8 h-8 rounded-full btn-ghost flex items-center justify-center ${isFavorite ? 'text-red-500 border-red-200' : ''}">
+                                    <i class="${isFavorite ? 'fas' : 'far'} fa-heart text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Show favorites
+        function showFavorites() {
+            showingFavorites = true;
+            stationGrid.classList.add('hidden');
+            loadingState.classList.add('hidden');
+            emptyState.classList.add('hidden');
+            aiRecommendationBanner.classList.add('hidden');
+            favoritesSection.classList.remove('hidden');
+            
+            if (favorites.length === 0) {
+                noFavorites.classList.remove('hidden');
+                favoritesGrid.classList.add('hidden');
+            } else {
+                noFavorites.classList.add('hidden');
+                favoritesGrid.classList.remove('hidden');
+                renderFavorites();
+            }
+        }
+        
+        // Render favorites
+        function renderFavorites() {
+            favoritesGrid.innerHTML = favorites.map((station, index) => {
+                const isCurrentlyPlaying = currentStation?.stationuuid === station.stationuuid;
+                
+                return `
+                    <div class="card rounded-xl p-4 fade-in ${isCurrentlyPlaying ? 'playing' : ''}" 
+                         data-station-id="${station.stationuuid}" style="animation-delay: ${index * 30}ms">
+                        <div class="flex gap-3">
+                            <div class="relative flex-shrink-0">
+                                <div class="w-14 h-14 rounded-lg bg-gray-50 flex items-center justify-center overflow-hidden">
+                                    ${station.favicon ? 
+                                        `<img src="${station.favicon}" alt="" class="w-full h-full object-cover" onerror="this.onerror=null;this.parentNode.innerHTML='<i class=\\'fas fa-radio text-gray-300\\'></i>'">` :
+                                        `<i class="fas fa-radio text-gray-300"></i>`
+                                    }
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-medium text-sm truncate">${escapeHtml(station.name)}</h3>
+                                <p class="text-xs text-gray-400 truncate mt-0.5">
+                                    ${station.country || 'Unknown'} ${station.bitrate ? `• ${station.bitrate}kbps` : ''}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+                            <button class="play-btn btn-primary px-4 py-2 rounded-lg text-xs flex items-center gap-2">
+                                <i class="fas ${isCurrentlyPlaying && isPlaying ? 'fa-pause' : 'fa-play'}"></i>
+                                ${isCurrentlyPlaying && isPlaying ? 'Pause' : 'Play'}
+                            </button>
+                            <button class="remove-favorite-btn w-8 h-8 rounded-full btn-ghost flex items-center justify-center text-red-400">
+                                <i class="fas fa-trash-alt text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Play station
+        async function playStation(station) {
+            if (currentStation?.stationuuid === station.stationuuid && isPlaying) {
+                pausePlayback();
+                return;
+            }
+            
+            currentStation = station;
+            playerBar.classList.remove('hidden');
+            
+            document.getElementById('playerStationName').textContent = station.name;
+            document.getElementById('playerStationMeta').textContent = 
+                `${station.country || 'Unknown'} • ${station.codec || 'Stream'} ${station.bitrate ? `• ${station.bitrate}kbps` : ''}`;
+            
+            const playerFavicon = document.getElementById('playerFavicon');
+            if (station.favicon) {
+                playerFavicon.innerHTML = `<img src="${station.favicon}" alt="" class="w-full h-full object-cover" onerror="this.onerror=null;this.parentNode.innerHTML='<i class=\\'fas fa-radio text-gray-300\\'></i>'">`;
+            } else {
+                playerFavicon.innerHTML = '<i class="fas fa-radio text-gray-300"></i>';
+            }
+            
+            document.getElementById('immersiveStationName').textContent = station.name;
+            document.getElementById('immersiveStationMeta').textContent = 
+                `${(station.tags || '').split(',')[0] || 'Radio'} • ${station.country || 'Unknown'} • ${station.bitrate ? station.bitrate + 'kbps' : 'Live'}`;
+            
+            const immersiveFavicon = document.getElementById('immersiveFavicon');
+            if (station.favicon) {
+                immersiveFavicon.innerHTML = `<img src="${station.favicon}" alt="" class="w-full h-full object-cover" onerror="this.onerror=null;this.parentNode.innerHTML='<i class=\\'fas fa-radio text-4xl text-gray-300\\'></i>'">`;
+            } else {
+                immersiveFavicon.innerHTML = '<i class="fas fa-radio text-4xl text-gray-300"></i>';
+            }
+            
+            updatePlayerFavoriteBtn();
+            
+            try {
+                let streamUrl = station.url_resolved || station.url;
+                audioPlayer.src = streamUrl;
+                await audioPlayer.play();
+                isPlaying = true;
+                updatePlayState();
+                
+                fetch(`${RADIO_API}/url/${station.stationuuid}`).catch(() => {});
+                
+            } catch (error) {
+                console.log('Direct play failed, trying CORS proxy...', error);
+                
+                try {
+                    audioPlayer.src = CORS_PROXY + (station.url_resolved || station.url);
+                    await audioPlayer.play();
+                    isPlaying = true;
+                    updatePlayState();
+                } catch (proxyError) {
+                    console.error('Playback failed:', proxyError);
+                    alert('Unable to play this station. It may be offline.');
+                    isPlaying = false;
+                    updatePlayState();
+                }
+            }
+        }
+        
+        function pausePlayback() {
+            audioPlayer.pause();
+            isPlaying = false;
+            updatePlayState();
+        }
+        
+        function resumePlayback() {
+            if (currentStation) {
+                audioPlayer.play();
+                isPlaying = true;
+                updatePlayState();
+            }
+        }
+        
+        function updatePlayState() {
+            const icon = playPauseBtn.querySelector('i');
+            const immersiveIcon = document.getElementById('immersivePlayPause').querySelector('i');
+            const playingIndicator = document.getElementById('playingIndicator');
+            
+            if (isPlaying) {
+                icon.className = 'fas fa-pause';
+                immersiveIcon.className = 'fas fa-pause text-xl';
+                waveVisualizer.classList.remove('paused');
+                document.getElementById('immersiveWave').classList.remove('paused');
+                playingIndicator.classList.remove('hidden');
+            } else {
+                icon.className = 'fas fa-play';
+                immersiveIcon.className = 'fas fa-play text-xl';
+                waveVisualizer.classList.add('paused');
+                document.getElementById('immersiveWave').classList.add('paused');
+                playingIndicator.classList.add('hidden');
+            }
+            
+            if (showingFavorites) {
+                renderFavorites();
+            } else {
+                renderStations(stations);
+            }
+        }
+        
+        function toggleFavorite(station) {
+            const index = favorites.findIndex(f => f.stationuuid === station.stationuuid);
+            
+            if (index > -1) {
+                favorites.splice(index, 1);
+            } else {
+                favorites.push(station);
+            }
+            
+            localStorage.setItem('radiomine_favorites', JSON.stringify(favorites));
+            
+            if (showingFavorites) {
+                renderFavorites();
+                if (favorites.length === 0) {
+                    noFavorites.classList.remove('hidden');
+                    favoritesGrid.classList.add('hidden');
+                }
+            } else {
+                renderStations(stations);
+            }
+            
+            updatePlayerFavoriteBtn();
+        }
+        
+        function updatePlayerFavoriteBtn() {
+            if (!currentStation) return;
+            
+            const isFavorite = favorites.some(f => f.stationuuid === currentStation.stationuuid);
+            const icon = playerFavoriteBtn.querySelector('i');
+            
+            if (isFavorite) {
+                icon.className = 'fas fa-heart text-sm text-red-500';
+            } else {
+                icon.className = 'far fa-heart text-sm';
+            }
+        }
+        
+        function navigateStation(direction) {
+            if (!currentStation) return;
+            
+            const list = showingFavorites ? favorites : stations;
+            const currentIndex = list.findIndex(s => s.stationuuid === currentStation.stationuuid);
+            
+            if (currentIndex === -1) return;
+            
+            let newIndex;
+            if (direction === 'next') {
+                newIndex = (currentIndex + 1) % list.length;
+            } else {
+                newIndex = (currentIndex - 1 + list.length) % list.length;
+            }
+            
+            playStation(list[newIndex]);
+        }
+        
+        // AI Chat
+        function addChatMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `${isUser ? 'user-message' : 'ai-message'} p-3 rounded-xl fade-in`;
+            messageDiv.innerHTML = `<div class="text-sm">${marked.parse(content)}</div>`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        async function handleChatMessage(message) {
+            addChatMessage(message, true);
+            
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'ai-message p-3 rounded-xl typing-message';
+            typingDiv.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            setTimeout(async () => {
+                typingDiv.remove();
+                
+                const keywords = extractKeywords(message);
+                let response = '';
+                
+                if (keywords.length > 0) {
+                    response = `Found some ${keywords[0]} stations for you! 🎵`;
+                    addChatMessage(response);
+                    
+                    showingFavorites = false;
+                    favoritesSection.classList.add('hidden');
+                    await aiMoodSearch(message);
+                } else {
+                    const responses = [
+                        "Tell me what mood you're in! Something energetic, chill, or focused?",
+                        "Describe what you're doing and I'll find the perfect soundtrack.",
+                        "Try something like 'chill beats for studying' or 'upbeat for workout'.",
+                    ];
+                    response = responses[Math.floor(Math.random() * responses.length)];
+                    addChatMessage(response);
+                }
+            }, 800);
+        }
+        
+        // Utility functions
+        function showLoading(show) {
+            loadingState.classList.toggle('hidden', !show);
+            stationGrid.classList.add('hidden');
+            emptyState.classList.add('hidden');
+        }
+        
+        function showEmpty() {
+            loadingState.classList.add('hidden');
+            stationGrid.classList.add('hidden');
+            emptyState.classList.remove('hidden');
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            aiSearchBtn.addEventListener('click', () => {
+                const query = aiSearchInput.value.trim();
+                if (query) {
+                    showingFavorites = false;
+                    favoritesSection.classList.add('hidden');
+                    aiMoodSearch(query);
+                }
+            });
+            
+            aiSearchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') aiSearchBtn.click();
+            });
+            
+            document.getElementById('closeAiRec').addEventListener('click', () => {
+                aiRecommendationBanner.classList.add('hidden');
+            });
+            
+            document.querySelectorAll('[data-mood]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('[data-mood]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    const mood = btn.dataset.mood;
+                    const tags = moodMappings[mood];
+                    
+                    showingFavorites = false;
+                    favoritesSection.classList.add('hidden');
+                    
+                    aiRecommendationBanner.classList.remove('hidden');
+                    document.getElementById('aiRecommendationText').textContent = `Finding ${mood} stations...`;
+                    
+                    loadStations(null, null, null, tags);
+                    
+                    setTimeout(() => {
+                        document.getElementById('aiRecommendationText').textContent = `${stations.length} ${mood} stations found`;
+                    }, 1500);
+                });
+            });
+            
+            document.querySelectorAll('[data-filter]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('[data-filter], [data-genre], [data-mood]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.filter;
+                    showingFavorites = false;
+                    favoritesSection.classList.add('hidden');
+                    aiRecommendationBanner.classList.add('hidden');
+                    loadStations(currentFilter);
+                });
+            });
+            
+            document.querySelectorAll('[data-genre]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('[data-filter], [data-genre], [data-mood]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    showingFavorites = false;
+                    favoritesSection.classList.add('hidden');
+                    aiRecommendationBanner.classList.add('hidden');
+                    loadStations(null, btn.dataset.genre);
+                });
+            });
+            
+            stationGrid.addEventListener('click', (e) => {
+                const card = e.target.closest('.card');
+                if (!card) return;
+                
+                const stationId = card.dataset.stationId;
+                const station = stations.find(s => s.stationuuid === stationId);
+                if (!station) return;
+                
+                if (e.target.closest('.play-btn')) {
+                    playStation(station);
+                } else if (e.target.closest('.favorite-btn')) {
+                    toggleFavorite(station);
+                }
+            });
+            
+            favoritesGrid.addEventListener('click', (e) => {
+                const card = e.target.closest('.card');
+                if (!card) return;
+                
+                const stationId = card.dataset.stationId;
+                const station = favorites.find(s => s.stationuuid === stationId);
+                if (!station) return;
+                
+                if (e.target.closest('.play-btn')) {
+                    playStation(station);
+                } else if (e.target.closest('.remove-favorite-btn')) {
+                    toggleFavorite(station);
+                }
+            });
+            
+            favoritesBtn.addEventListener('click', showFavorites);
+            
+            backToStations.addEventListener('click', () => {
+                showingFavorites = false;
+                favoritesSection.classList.add('hidden');
+                renderStations(stations);
+            });
+            
+            playPauseBtn.addEventListener('click', () => {
+                if (isPlaying) pausePlayback();
+                else resumePlayback();
+            });
+            
+            volumeSlider.addEventListener('input', () => {
+                audioPlayer.volume = volumeSlider.value / 100;
+                updateVolumeIcon();
+            });
+            
+            muteBtn.addEventListener('click', () => {
+                audioPlayer.muted = !audioPlayer.muted;
+                updateVolumeIcon();
+            });
+            
+            prevBtn.addEventListener('click', () => navigateStation('prev'));
+            nextBtn.addEventListener('click', () => navigateStation('next'));
+            
+            playerFavoriteBtn.addEventListener('click', () => {
+                if (currentStation) toggleFavorite(currentStation);
+            });
+            
+            document.getElementById('immersiveModeBtn').addEventListener('click', () => {
+                immersiveOverlay.classList.add('active');
+            });
+            
+            document.getElementById('openImmersive').addEventListener('click', () => {
+                if (currentStation) immersiveOverlay.classList.add('active');
+            });
+            
+            document.getElementById('closeImmersive').addEventListener('click', () => {
+                immersiveOverlay.classList.remove('active');
+            });
+            
+            document.getElementById('immersivePlayPause').addEventListener('click', () => {
+                if (isPlaying) pausePlayback();
+                else resumePlayback();
+            });
+            
+            document.getElementById('immersivePrev').addEventListener('click', () => navigateStation('prev'));
+            document.getElementById('immersiveNext').addEventListener('click', () => navigateStation('next'));
+            
+            document.getElementById('aiChatBtn').addEventListener('click', () => {
+                aiChatSidebar.classList.toggle('translate-x-full');
+            });
+            
+            document.getElementById('closeChatBtn').addEventListener('click', () => {
+                aiChatSidebar.classList.add('translate-x-full');
+            });
+            
+            document.getElementById('sendChatBtn').addEventListener('click', () => {
+                const message = chatInput.value.trim();
+                if (message) {
+                    handleChatMessage(message);
+                    chatInput.value = '';
+                }
+            });
+            
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') document.getElementById('sendChatBtn').click();
+            });
+            
+            audioPlayer.addEventListener('playing', () => {
+                isPlaying = true;
+                updatePlayState();
+            });
+            
+            audioPlayer.addEventListener('pause', () => {
+                isPlaying = false;
+                updatePlayState();
+            });
+            
+            document.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT') return;
+                
+                switch(e.code) {
+                    case 'Space':
+                        e.preventDefault();
+                        if (isPlaying) pausePlayback();
+                        else resumePlayback();
+                        break;
+                    case 'ArrowLeft':
+                        navigateStation('prev');
+                        break;
+                    case 'ArrowRight':
+                        navigateStation('next');
+                        break;
+                    case 'Escape':
+                        immersiveOverlay.classList.remove('active');
+                        aiChatSidebar.classList.add('translate-x-full');
+                        break;
+                }
+            });
+        }
+        
+        function updateVolumeIcon() {
+            const icon = muteBtn.querySelector('i');
+            if (audioPlayer.muted || audioPlayer.volume === 0) {
+                icon.className = 'fas fa-volume-xmark text-sm';
+            } else if (audioPlayer.volume < 0.5) {
+                icon.className = 'fas fa-volume-low text-sm';
+            } else {
+                icon.className = 'fas fa-volume-high text-sm';
+            }
+        }
+        
+        init();
+    </script>
+</body>
+</html>
